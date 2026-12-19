@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 840" width="1600" height="840" role="img" aria-labelledby="title desc">
+  <title id="title">MES Co-Pilot historical validation and trust evidence panel</title>
+  <desc id="desc">Public-safe quality and trust summary of historical May 2026 validation receipts for MES Co-Pilot: 31/31 routing-only checks without LLM on May 26, 23/23 recorded production contract cases on May 24, 25/48 full chat behavior baseline under stale weekend conditions on May 23, and explicit pending thread defect and hardening items on the May 24 lock checklist, alongside explicit non-claims.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1600" y2="840" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F7F4ED"/>
+      <stop offset="100%" stop-color="#E8F0EC"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1600" height="840" fill="url(#bg)"/>
+
+  <!-- Header -->
+  <text x="64" y="58" fill="#B65C3C" font-family="Menlo, 'Courier New', monospace" font-size="14" font-weight="700" letter-spacing="2.2">QUALITY &amp; TRUST EVIDENCE PANEL · HISTORICAL MAY 2026 RECEIPTS</text>
+  <text x="64" y="108" fill="#173B35" font-family="Georgia, 'Times New Roman', serif" font-size="40" font-weight="700">Recorded checks alongside explicit open boundaries</text>
+  <text x="64" y="144" fill="#405954" font-family="'Helvetica Neue', Arial, sans-serif" font-size="19.5">Separating deterministic routing and contract passes from full LLM chat baselines and unresolved lock items.</text>
+
+  <!-- 2x2 Evidence Cards -->
+  <g font-family="'Helvetica Neue', Arial, sans-serif">
+    <!-- Card 1: 31/31 Routing-only -->
+    <rect x="64" y="182" width="716" height="222" rx="18" fill="#FFFDF8" stroke="#CFC9BC" stroke-width="1.6"/>
+    <rect x="64" y="182" width="12" height="222" rx="6" fill="#1F6357"/>
+    <rect x="104" y="208" width="236" height="26" rx="13" fill="#E3EFE9" stroke="#96BDB0" stroke-width="1"/>
+    <text x="222" y="225" text-anchor="middle" fill="#173B35" font-family="Menlo, 'Courier New', monospace" font-size="11.5" font-weight="700">MAY 26, 2026 · NO LLM</text>
+    <text x="104" y="286" fill="#173B35" font-family="Georgia, 'Times New Roman', serif" font-size="48" font-weight="700">31 / 31</text>
+    <text x="306" y="274" fill="#173B35" font-size="22" font-weight="700">Routing-only suite</text>
+    <text x="306" y="302" fill="#526B65" font-size="15.5">Deterministic intent classification</text>
+    <text x="104" y="344" fill="#465E59" font-size="16">Verified greeting, glossary, market recap, and refusal routing</text>
+    <text x="104" y="370" fill="#465E59" font-size="16">deterministically without invoking an external LLM.</text>
+
+    <!-- Card 2: 23/23 Contract cases -->
+    <rect x="820" y="182" width="716" height="222" rx="18" fill="#FFFDF8" stroke="#CFC9BC" stroke-width="1.6"/>
+    <rect x="820" y="182" width="12" height="222" rx="6" fill="#173B35"/>
+    <rect x="860" y="208" width="290" height="26" rx="13" fill="#E3EFE9" stroke="#96BDB0" stroke-width="1"/>
+    <text x="1005" y="225" text-anchor="middle" fill="#173B35" font-family="Menlo, 'Courier New', monospace" font-size="11.5" font-weight="700">MAY 23–24, 2026 · RECORDED</text>
+    <text x="860" y="286" fill="#173B35" font-family="Georgia, 'Times New Roman', serif" font-size="48" font-weight="700">23 / 23</text>
+    <text x="1062" y="274" fill="#173B35" font-size="22" font-weight="700">Production contract cases</text>
+    <text x="1062" y="302" fill="#526B65" font-size="15.5">Recorded May 24 contract verification</text>
+    <text x="860" y="344" fill="#465E59" font-size="16">Backed by May 23 recorded production health, state, and chat checks</text>
+    <text x="860" y="370" fill="#465E59" font-size="16">plus CI module/routing preflight and Docker health probe definition.</text>
+
+    <!-- Card 3: 25/48 Chat baseline -->
+    <rect x="64" y="432" width="716" height="222" rx="18" fill="#FFFDF8" stroke="#CFC9BC" stroke-width="1.6"/>
+    <rect x="64" y="432" width="12" height="222" rx="6" fill="#B65C3C"/>
+    <rect x="104" y="458" width="326" height="26" rx="13" fill="#F5EAE3" stroke="#D7B1A0" stroke-width="1"/>
+    <text x="267" y="475" text-anchor="middle" fill="#9A492D" font-family="Menlo, 'Courier New', monospace" font-size="11.5" font-weight="700">MAY 23, 2026 · STALE WEEKEND</text>
+    <text x="104" y="536" fill="#B65C3C" font-family="Georgia, 'Times New Roman', serif" font-size="48" font-weight="700">25 / 48</text>
+    <text x="306" y="524" fill="#173B35" font-size="22" font-weight="700">Full chat behavior baseline</text>
+    <text x="306" y="552" fill="#526B65" font-size="15.5">End-to-end LLM run under closed market</text>
+    <text x="104" y="594" fill="#465E59" font-size="16">Recorded honestly under stale weekend conditions—showing why</text>
+    <text x="104" y="620" fill="#465E59" font-size="16">routing/contract passes are never conflated with full LLM reliability.</text>
+
+    <!-- Card 4: Open lock checklist & maintenance boundary -->
+    <rect x="820" y="432" width="716" height="222" rx="18" fill="#FFFDF8" stroke="#CFC9BC" stroke-width="1.6"/>
+    <rect x="820" y="432" width="12" height="222" rx="6" fill="#7D5A3C"/>
+    <rect x="860" y="458" width="322" height="26" rx="13" fill="#F2ECE4" stroke="#CBBCA9" stroke-width="1"/>
+    <text x="1021" y="475" text-anchor="middle" fill="#6B4C30" font-family="Menlo, 'Courier New', monospace" font-size="11.5" font-weight="700">MAY 24 LOCK · JUL 2026 STATUS</text>
+    <text x="860" y="534" fill="#6B4C30" font-family="Georgia, 'Times New Roman', serif" font-size="42" font-weight="700">Pending</text>
+    <text x="1062" y="524" fill="#173B35" font-size="22" font-weight="700">Known defects &amp; scope limits</text>
+    <text x="1062" y="552" fill="#526B65" font-size="15.5">Explicitly preserved at handoff</text>
+    <text x="860" y="594" fill="#465E59" font-size="16">May 24 lock checklist still had a thread defect &amp; hardening pending.</text>
+    <text x="860" y="620" fill="#465E59" font-size="16">Legacy DB rows not backfilled · Maintain-only since July 2026.</text>
+  </g>
+
+  <!-- Bottom Non-Claims & Privacy Boundary Box -->
+  <rect x="64" y="684" width="1472" height="114" rx="16" fill="#173B35"/>
+  <text x="96" y="718" fill="#A6D0C0" font-family="Menlo, 'Courier New', monospace" font-size="13" font-weight="700" letter-spacing="1.6">EXPLICIT TRUTH &amp; PRIVACY BOUNDARY — NOT CLAIMED HERE</text>
+  <text x="96" y="750" fill="#FFFDF8" font-family="'Helvetica Neue', Arial, sans-serif" font-size="17">No current live-service verification · No full reliability claim · No trading performance, profitability, or order execution · No customers or revenue</text>
+  <text x="96" y="778" fill="#CFE3DA" font-family="'Helvetica Neue', Arial, sans-serif" font-size="16">No direct-exchange feeds · No Chrome Web Store listing · Not sole manual coding or employment · Private screenshots &amp; b-roll archived off-repo</text>
+</svg>

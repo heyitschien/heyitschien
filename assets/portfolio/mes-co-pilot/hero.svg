@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-labelledby="title desc">
+  <title id="title">MES Co-Pilot — Deterministic context and on-demand AI architecture summary</title>
+  <desc id="desc">Conceptual architecture overview of the historical May 2026 MES Co-Pilot milestone showing two separate paths: deterministic chart-event ingest to UI state without an LLM, and user-triggered on-demand AI explanations via an evidence packet and intent router, with no order execution.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1200" y2="630" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F7F4ED"/>
+      <stop offset="100%" stop-color="#E9F0EC"/>
+    </linearGradient>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#1F6357"/>
+    </marker>
+    <marker id="arrow-rust" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#B65C3C"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <circle cx="1130" cy="60" r="190" fill="#D9E7E0" opacity="0.65"/>
+  <circle cx="60" cy="590" r="150" fill="#EEDFD1" opacity="0.55"/>
+
+  <!-- Top eyebrow badge -->
+  <g font-family="Menlo, 'Courier New', monospace">
+    <rect x="56" y="42" width="538" height="32" rx="16" fill="#E3EFE9" stroke="#8FB4A6" stroke-width="1.2"/>
+    <circle cx="76" cy="58" r="5" fill="#1F6357"/>
+    <text x="92" y="63" fill="#173B35" font-size="12.5" font-weight="700" letter-spacing="1.4">HISTORICAL MAY 2026 MILESTONE · CONCEPTUAL DIAGRAM</text>
+
+    <rect x="836" y="42" width="308" height="32" rx="16" fill="#F5EAE3" stroke="#D7B1A0" stroke-width="1.2"/>
+    <text x="990" y="63" text-anchor="middle" fill="#9A492D" font-size="11.5" font-weight="700" letter-spacing="1.0">DECISION SUPPORT · NO EXECUTION</text>
+  </g>
+
+  <!-- Title & subtitle -->
+  <text x="56" y="138" fill="#173B35" font-family="Georgia, 'Times New Roman', serif" font-size="54" font-weight="700">MES Co-Pilot</text>
+  <text x="56" y="188" fill="#B65C3C" font-family="Georgia, 'Times New Roman', serif" font-size="38" font-weight="700">Deterministic context. On-demand AI.</text>
+  <text x="56" y="226" fill="#405954" font-family="'Helvetica Neue', Arial, sans-serif" font-size="18.5">Structured chart-event state, canonical symbol reconciliation, per-stream freshness, and bounded</text>
+  <text x="56" y="252" fill="#405954" font-family="'Helvetica Neue', Arial, sans-serif" font-size="18.5">AI explanations—independently initiated and directed without LLM-owned facts or order execution.</text>
+
+  <!-- Two-path summary container -->
+  <rect x="56" y="284" width="1088" height="252" rx="16" fill="#FFFDF8" stroke="#CFC9BC" stroke-width="1.5"/>
+
+  <!-- Path 1: Deterministic state direct to UI -->
+  <g transform="translate(80, 306)">
+    <rect x="0" y="0" width="1040" height="96" rx="12" fill="#EEF5F1" stroke="#A6C4B8" stroke-width="1.2"/>
+    <text x="18" y="24" fill="#1F6357" font-family="Menlo, 'Courier New', monospace" font-size="11.5" font-weight="700" letter-spacing="1.2">PATH 1 · DETERMINISTIC STATE DIRECT TO UI</text>
+    <rect x="852" y="8" width="172" height="22" rx="11" fill="#173B35"/>
+    <text x="938" y="23" text-anchor="middle" fill="#EAF3EE" font-family="Menlo, 'Courier New', monospace" font-size="10.5" font-weight="700" letter-spacing="0.8">NO LLM ON INGEST</text>
+
+    <!-- 5 nodes -->
+    <g font-family="'Helvetica Neue', Arial, sans-serif">
+      <rect x="18" y="38" width="172" height="46" rx="8" fill="#FFFDF8" stroke="#96BDB0" stroke-width="1.2"/>
+      <text x="104" y="58" text-anchor="middle" fill="#173B35" font-size="13.5" font-weight="700">Pine v6 Alerts</text>
+      <text x="104" y="75" text-anchor="middle" fill="#526B65" font-size="11.5">Confirmed-bar JSON</text>
+      <line x1="190" y1="61" x2="216" y2="61" stroke="#1F6357" stroke-width="2" marker-end="url(#arrow-teal)"/>
+
+      <rect x="220" y="38" width="176" height="46" rx="8" fill="#FFFDF8" stroke="#96BDB0" stroke-width="1.2"/>
+      <text x="308" y="58" text-anchor="middle" fill="#173B35" font-size="13.5" font-weight="700">Railway Webhook</text>
+      <text x="308" y="75" text-anchor="middle" fill="#526B65" font-size="11.5">Validate &amp; normalize</text>
+      <line x1="396" y1="61" x2="422" y2="61" stroke="#1F6357" stroke-width="2" marker-end="url(#arrow-teal)"/>
+
+      <rect x="426" y="38" width="166" height="46" rx="8" fill="#FFFDF8" stroke="#96BDB0" stroke-width="1.2"/>
+      <text x="509" y="58" text-anchor="middle" fill="#173B35" font-size="13.5" font-weight="700">Neon Postgres</text>
+      <text x="509" y="75" text-anchor="middle" fill="#526B65" font-size="11.5">Canonical persistence</text>
+      <line x1="592" y1="61" x2="618" y2="61" stroke="#1F6357" stroke-width="2" marker-end="url(#arrow-teal)"/>
+
+      <rect x="622" y="38" width="188" height="46" rx="8" fill="#FFFDF8" stroke="#96BDB0" stroke-width="1.2"/>
+      <text x="716" y="58" text-anchor="middle" fill="#173B35" font-size="13.5" font-weight="700">State + Freshness</text>
+      <text x="716" y="75" text-anchor="middle" fill="#526B65" font-size="11.5">Clock · saved vs fresh</text>
+      <line x1="810" y1="61" x2="836" y2="61" stroke="#1F6357" stroke-width="2" marker-end="url(#arrow-teal)"/>
+
+      <rect x="840" y="38" width="184" height="46" rx="8" fill="#173B35"/>
+      <text x="932" y="58" text-anchor="middle" fill="#FFFDF8" font-size="13.5" font-weight="700">MV3 Ext &amp; Dashboard</text>
+      <text x="932" y="75" text-anchor="middle" fill="#CFE3DA" font-size="11.5">REST · local unpacked</text>
+    </g>
+  </g>
+
+  <!-- Path 2: On-demand AI explanation -->
+  <g transform="translate(80, 418)">
+    <rect x="0" y="0" width="1040" height="96" rx="12" fill="#F8F0EA" stroke="#DCB9A8" stroke-width="1.2"/>
+    <text x="18" y="24" fill="#9A492D" font-family="Menlo, 'Courier New', monospace" font-size="11.5" font-weight="700" letter-spacing="1.2">PATH 2 · ON-DEMAND AI EXPLANATION (USER-REQUESTED ONLY)</text>
+    <rect x="826" y="8" width="198" height="22" rx="11" fill="#B65C3C"/>
+    <text x="925" y="23" text-anchor="middle" fill="#FFFDF8" font-family="Menlo, 'Courier New', monospace" font-size="10.5" font-weight="700" letter-spacing="0.8">FACTS OWNED BY CODE</text>
+
+    <!-- 4 nodes -->
+    <g font-family="'Helvetica Neue', Arial, sans-serif">
+      <rect x="18" y="38" width="222" height="46" rx="8" fill="#FFFDF8" stroke="#D7B1A0" stroke-width="1.2"/>
+      <text x="129" y="58" text-anchor="middle" fill="#173B35" font-size="13.5" font-weight="700">Evidence Packet</text>
+      <text x="129" y="75" text-anchor="middle" fill="#526B65" font-size="11.5">Structured state snapshot</text>
+      <line x1="240" y1="61" x2="270" y2="61" stroke="#B65C3C" stroke-width="2" marker-end="url(#arrow-rust)"/>
+
+      <rect x="274" y="38" width="234" height="46" rx="8" fill="#FFFDF8" stroke="#D7B1A0" stroke-width="1.2"/>
+      <text x="391" y="58" text-anchor="middle" fill="#173B35" font-size="13.5" font-weight="700">Intent Router</text>
+      <text x="391" y="75" text-anchor="middle" fill="#526B65" font-size="11.5">Greeting · glossary · recap · refusal</text>
+      <line x1="508" y1="61" x2="538" y2="61" stroke="#B65C3C" stroke-width="2" marker-end="url(#arrow-rust)"/>
+
+      <rect x="542" y="38" width="224" height="46" rx="8" fill="#FFFDF8" stroke="#D7B1A0" stroke-width="1.2"/>
+      <text x="654" y="58" text-anchor="middle" fill="#173B35" font-size="13.5" font-weight="700">On-Demand LLM</text>
+      <text x="654" y="75" text-anchor="middle" fill="#526B65" font-size="11.5">Bounded explanation on request</text>
+      <line x1="766" y1="61" x2="796" y2="61" stroke="#B65C3C" stroke-width="2" marker-end="url(#arrow-rust)"/>
+
+      <rect x="800" y="38" width="224" height="46" rx="8" fill="#9A492D"/>
+      <text x="912" y="58" text-anchor="middle" fill="#FFFDF8" font-size="13.5" font-weight="700">Extension Explanation</text>
+      <text x="912" y="75" text-anchor="middle" fill="#F8E7DF" font-size="11.5">Orientation &amp; freshness cues</text>
+    </g>
+  </g>
+
+  <!-- Footer meta bar -->
+  <g font-family="Menlo, 'Courier New', monospace" font-size="12" fill="#4E6660">
+    <text x="56" y="574">Recorded May 2026 checks: 31/31 routing (no LLM) · 23/23 prod contracts · 25/48 stale-weekend chat baseline</text>
+    <text x="56" y="598" fill="#738781">Maintain-only since Jul 2026 · Distinct from Autonomous Trading Systems Lab · Chien Escalera Duong</text>
+  </g>
+</svg>

@@ -1,0 +1,997 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Public-safe case study of MES Co-Pilot (historical May 2026 milestone): deterministic TradingView Pine v6 alert ingest, Neon PostgreSQL state and freshness, canonical symbol reconciliation, and bounded on-demand AI explanations without order execution.">
+  <meta name="theme-color" content="#f7f4ed">
+  <title>MES Co-Pilot: Deterministic Context &amp; On-Demand AI · Chien Escalera Duong</title>
+  <link rel="canonical" href="https://heyitschien.github.io/heyitschien/case-studies/mes-co-pilot/">
+
+  <!-- Open Graph / Social Share Metadata -->
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="MES Co-Pilot: Deterministic Context &amp; On-Demand AI">
+  <meta property="og:description" content="Historical May 2026 decision-support milestone: two-path architecture separating deterministic state, symbol reconciliation, and per-stream freshness from user-requested AI explanations.">
+  <meta property="og:url" content="https://heyitschien.github.io/heyitschien/case-studies/mes-co-pilot/">
+  <meta property="og:image" content="https://heyitschien.github.io/heyitschien/case-studies/mes-co-pilot/assets/hero.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MES Co-Pilot conceptual architecture diagram separating Path 1 deterministic state direct to UI from Path 2 on-demand AI explanations with no order execution.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="MES Co-Pilot: Deterministic Context &amp; On-Demand AI">
+  <meta name="twitter:description" content="Historical May 2026 decision-support milestone: deterministic chart-event state, canonical alias normalization, per-stream freshness, and bounded on-demand AI.">
+  <meta name="twitter:image" content="https://heyitschien.github.io/heyitschien/case-studies/mes-co-pilot/assets/hero.png">
+  <meta name="twitter:image:alt" content="MES Co-Pilot conceptual architecture summary showing deterministic state direct to UI and user-triggered AI explanations.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --cream: #f7f4ed;
+      --paper: #fffdf8;
+      --forest: #173b35;
+      --ink: #1b3934;
+      --text: #3d5651;
+      --muted: #586c66;
+      --line: #d9d8ce;
+      --mint: #e6f0e9;
+      --pale: #eef4ee;
+      --rust: #9a492d;
+      --rust-bright: #b65c3c;
+      --sand: #f4ebe4;
+      --serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+      --sans: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+      --mono: 'DM Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --max: 1260px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--cream);
+      color: var(--ink);
+      margin: 0;
+      font: 400 16px/1.7 var(--sans);
+      -webkit-font-smoothing: antialiased;
+    }
+    ::selection { color: var(--paper); background: var(--forest); }
+    a { color: var(--forest); text-underline-offset: .2em; }
+    a:hover { color: var(--rust); }
+    a:focus-visible, button:focus-visible { outline: 3px solid var(--rust); outline-offset: 4px; }
+    p { margin: 0 0 1.3rem; }
+    h1, h2, h3 { margin: 0; text-wrap: balance; }
+    figure { margin: 0; }
+    img { width: 100%; height: auto; display: block; }
+    ul { margin: 0; padding-left: 1.3rem; }
+    li + li { margin-top: .65rem; }
+
+    .skip {
+      position: absolute;
+      left: 1rem;
+      top: -5rem;
+      z-index: 200;
+      background: var(--forest);
+      color: #fff;
+      padding: .6rem 1rem;
+      border-radius: 4px;
+      text-decoration: none;
+    }
+    .skip:focus { top: 1rem; }
+
+    header.site-nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(247, 244, 237, .94);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav-wrap {
+      max-width: var(--max);
+      padding: 0 clamp(1.2rem, 4vw, 3.2rem);
+      margin: auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      min-height: 73px;
+      gap: 1rem;
+    }
+    .wordmark {
+      text-decoration: none;
+      display: flex;
+      gap: .75rem;
+      align-items: center;
+      min-width: 0;
+    }
+    .logo {
+      background: var(--forest);
+      color: #fff;
+      width: 38px;
+      height: 38px;
+      flex: none;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      font: 500 .76rem var(--mono);
+    }
+    .wordmark strong {
+      color: var(--forest);
+      display: block;
+      line-height: 1.1;
+      font-size: .95rem;
+      letter-spacing: -.02em;
+    }
+    .wordmark small {
+      color: var(--muted);
+      display: block;
+      font: .67rem var(--mono);
+      margin-top: .32rem;
+    }
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+      flex-wrap: nowrap;
+    }
+    .nav-actions a {
+      font-size: .83rem;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: .55rem;
+      min-height: 44px;
+      padding: .66rem 1.25rem;
+      border-radius: 40px;
+      border: 1px solid var(--forest);
+      background: transparent;
+      color: var(--forest);
+      text-decoration: none;
+      font-size: .83rem;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: transform .2s, background .2s, color .2s;
+    }
+    .btn:hover { transform: translateY(-2px); background: var(--forest); color: #fff; }
+    .btn.solid { background: var(--forest); color: #fff; }
+    .btn.solid:hover { background: #265c52; }
+    .nav-actions .btn { padding: .46rem .95rem; min-height: 36px; }
+
+    main { overflow-x: clip; }
+    .shell {
+      max-width: var(--max);
+      margin: auto;
+      padding-inline: clamp(1.2rem, 4vw, 3.2rem);
+    }
+    .eyebrow {
+      font: 500 .72rem/1.6 var(--mono);
+      text-transform: uppercase;
+      letter-spacing: .12em;
+      color: var(--rust);
+    }
+    .eyebrow::before { content: '—'; margin-right: .65rem; }
+
+    .hero {
+      padding-block: clamp(3.5rem, 7vw, 6.5rem) clamp(2.8rem, 5vw, 4.5rem);
+      position: relative;
+    }
+    .hero::before {
+      position: absolute;
+      content: '';
+      height: 33rem;
+      width: 33rem;
+      border: 1px solid #c5d9d0;
+      border-radius: 50%;
+      top: -19rem;
+      right: -13rem;
+      pointer-events: none;
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.12fr) minmax(320px, .78fr);
+      gap: clamp(2rem, 6vw, 6rem);
+      align-items: center;
+    }
+    .hero h1 {
+      font: 400 clamp(3.4rem, 6.4vw, 6.3rem)/.94 var(--serif);
+      letter-spacing: -.048em;
+      margin: 1.35rem 0 1.5rem;
+      max-width: 12ch;
+    }
+    .hero h1 em { color: var(--rust-bright); font-style: normal; }
+    .lede {
+      color: var(--text);
+      font-size: clamp(1rem, 1.45vw, 1.18rem);
+      max-width: 58ch;
+      line-height: 1.65;
+    }
+    .hero strong { color: var(--forest); }
+    .cta-row { display: flex; gap: .75rem; flex-wrap: wrap; margin: 1.8rem 0 2rem; }
+    .meta { display: flex; gap: .55rem; flex-wrap: wrap; }
+    .pill {
+      border: 1px solid #c4d0c9;
+      background: rgba(255, 255, 255, .55);
+      border-radius: 30px;
+      font: .68rem/1.3 var(--mono);
+      padding: .48rem .78rem;
+      color: var(--forest);
+    }
+    .pill.milestone { background: var(--mint); border-color: #9ec5b5; }
+    .pill.boundary-pill { background: var(--sand); border-color: #d7b1a0; color: var(--rust); }
+
+    .overview-panel {
+      background: var(--paper);
+      border: 1px solid #ccccc1;
+      border-radius: 9px;
+      box-shadow: 0 22px 55px rgba(25, 54, 47, .08);
+      padding: clamp(1.2rem, 3vw, 2rem);
+    }
+    .panel-bar {
+      display: flex;
+      justify-content: space-between;
+      gap: .75rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--line);
+      font: .7rem var(--mono);
+      letter-spacing: .06em;
+      color: var(--muted);
+    }
+    .panel-bar b { color: var(--rust); font-weight: 500; }
+    .panel-heading { font: 400 1.9rem/1.12 var(--serif); margin: 1.2rem 0; }
+    .vertical-flow { margin: .5rem 0 1.4rem; display: grid; gap: .3rem; }
+    .flow-row {
+      display: grid;
+      grid-template-columns: 2.3rem minmax(0, 1fr);
+      column-gap: .75rem;
+      align-items: start;
+      padding: .62rem 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .flow-row:last-child { border-bottom: none; }
+    .stepnum { color: var(--rust); font: .74rem var(--mono); padding-top: .12rem; }
+    .flow-row strong { font-size: .9rem; color: var(--forest); }
+    .flow-row p { color: var(--muted); font-size: .78rem; margin: .15rem 0 0; line-height: 1.5; }
+    .outcome-block {
+      border-radius: 5px;
+      background: var(--forest);
+      padding: 1.15rem 1.25rem;
+      color: #fff;
+    }
+    .outcome-block span {
+      display: block;
+      color: #b4d8c8;
+      font: .66rem var(--mono);
+      letter-spacing: .11em;
+    }
+    .outcome-block p { margin: .48rem 0 0; font: 500 1.18rem/1.25 var(--serif); }
+
+    .section-divider { border: 0; border-top: 1px solid var(--line); margin: 0; }
+    .scan-section { padding-block: 2.5rem clamp(4rem, 7vw, 6.5rem); }
+    .section { padding-block: clamp(4rem, 7.5vw, 7rem); }
+    section[id] { scroll-margin-top: 84px; }
+    .section-head {
+      display: grid;
+      grid-template-columns: minmax(170px, .35fr) minmax(0, 1fr);
+      gap: clamp(1.2rem, 4vw, 3.8rem);
+      margin-bottom: 2.2rem;
+      align-items: start;
+    }
+    .section-num {
+      font: 500 .72rem var(--mono);
+      color: var(--rust);
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      padding-top: .5rem;
+    }
+    .section-head h2 {
+      font: 400 clamp(2.4rem, 4.5vw, 4.4rem)/1.04 var(--serif);
+      letter-spacing: -.032em;
+      max-width: 20ch;
+    }
+    .section-intro {
+      grid-column: 2;
+      margin: -1rem 0 0;
+      max-width: 68ch;
+      color: var(--text);
+      font-size: 1rem;
+    }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      border: 1px solid var(--line);
+      background: var(--paper);
+    }
+    .feature-grid article {
+      padding: 1.5rem 1.3rem;
+      min-height: 220px;
+      border-right: 1px solid var(--line);
+    }
+    .feature-grid article:last-child { border-right: 0; }
+    .feature-grid small { font: .72rem var(--mono); color: var(--rust); }
+    .feature-grid h3 { font: 500 1.45rem/1.16 var(--serif); margin: 1.25rem 0 .55rem; }
+    .feature-grid p { font-size: .86rem; line-height: 1.6; color: var(--text); margin: 0; }
+
+    .proof-note {
+      display: flex;
+      gap: 1rem;
+      align-items: flex-start;
+      margin-top: 1.15rem;
+      padding: 1.1rem 1.3rem;
+      background: var(--pale);
+      border-left: 3px solid #6c9e8d;
+    }
+    .proof-note b {
+      flex: none;
+      color: var(--forest);
+      font: .72rem var(--mono);
+      text-transform: uppercase;
+      padding-top: .2rem;
+    }
+    .proof-note p { color: var(--text); font-size: .9rem; margin: 0; }
+
+    .story-grid {
+      display: grid;
+      grid-template-columns: minmax(0, .75fr) minmax(0, 1.25fr);
+      gap: clamp(2rem, 6vw, 6rem);
+    }
+    .story-intro { position: sticky; top: 6.5rem; align-self: start; }
+    .story-intro h2 {
+      font: 400 clamp(2.4rem, 4.4vw, 4.2rem)/1.03 var(--serif);
+      letter-spacing: -.032em;
+      margin: 1rem 0 1.3rem;
+    }
+    .story-intro p { color: var(--text); }
+    .story-callout {
+      border-left: 2px solid var(--rust);
+      margin-top: 1.5rem;
+      padding: 1.05rem 1.25rem;
+      background: #f1ebe3;
+      color: var(--forest);
+      font-size: .91rem;
+    }
+    .story-items { border-top: 1px solid var(--line); }
+    .story-item {
+      padding: 1.55rem 0 1.6rem;
+      display: grid;
+      grid-template-columns: 2.4rem 1fr;
+      gap: 1rem;
+      border-bottom: 1px solid var(--line);
+    }
+    .story-item .num { color: var(--rust); font: .72rem var(--mono); padding-top: .45rem; }
+    .story-item h3 { font: 500 1.62rem/1.16 var(--serif); margin-bottom: .5rem; }
+    .story-item p { color: var(--text); font-size: .94rem; margin: 0; }
+
+    .media-figure {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: .55rem;
+      background: #fffdf9;
+      box-shadow: 0 13px 45px rgba(20, 59, 49, .06);
+    }
+    .media-figure img { border-radius: 4px; }
+    .media-figure figcaption {
+      padding: .95rem .65rem .45rem;
+      font-size: .8rem;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .architecture-explain {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      margin-top: 2rem;
+    }
+    .architecture-explain article {
+      border-top: 1px solid var(--forest);
+      padding: 1.15rem 0;
+    }
+    .architecture-explain small { color: var(--rust); font: .72rem var(--mono); }
+    .architecture-explain h3 { font: 500 1.44rem var(--serif); margin: .55rem 0; }
+    .architecture-explain p { color: var(--text); font-size: .91rem; margin: 0; }
+
+    .big-quote {
+      background: var(--forest);
+      padding: clamp(2rem, 5vw, 4rem);
+      margin: 3rem 0 0;
+      color: #fff;
+      border-radius: 7px;
+    }
+    .big-quote blockquote {
+      margin: 0;
+      max-width: 24ch;
+      font: 400 clamp(1.9rem, 3.8vw, 3.8rem)/1.1 var(--serif);
+    }
+    .big-quote p {
+      color: #b4d8c8;
+      font: .72rem var(--mono);
+      letter-spacing: .08em;
+      margin: 1.4rem 0 0;
+    }
+
+    .evidence-table { margin-top: 2rem; border-top: 1px solid var(--line); }
+    .evidence-row {
+      display: grid;
+      grid-template-columns: minmax(170px, 24%) minmax(120px, 16%) 1fr;
+      gap: 1.5rem;
+      padding: 1.15rem .15rem;
+      border-bottom: 1px solid var(--line);
+      align-items: baseline;
+    }
+    .evidence-row strong { font-size: .94rem; color: var(--forest); }
+    .evidence-row .badge {
+      font: 500 .78rem var(--mono);
+      color: var(--forest);
+      background: var(--mint);
+      border: 1px solid #a8cbbd;
+      border-radius: 20px;
+      padding: .25rem .65rem;
+      justify-self: start;
+      white-space: nowrap;
+    }
+    .evidence-row .badge.warn {
+      background: var(--sand);
+      border-color: #d7b1a0;
+      color: var(--rust);
+    }
+    .evidence-row p { margin: 0; color: var(--text); font-size: .92rem; }
+
+    .handoff-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.1rem; }
+    .handoff-card {
+      padding: 1.6rem;
+      border: 1px solid var(--line);
+      background: var(--paper);
+      border-radius: 6px;
+    }
+    .handoff-card h3 { font: 500 1.55rem var(--serif); margin: .25rem 0 1rem; }
+    .handoff-card small { font: .7rem var(--mono); color: var(--rust); }
+    .handoff-card li { font-size: .9rem; color: var(--text); }
+    .handoff-card.ownership { background: var(--mint); }
+
+    .skills-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.1rem; }
+    .skill {
+      padding: 1.45rem;
+      border: 1px solid var(--line);
+      border-top: 3px solid #6c9e8d;
+      background: var(--paper);
+      border-radius: 4px;
+    }
+    .skill small { color: var(--rust); font: .68rem var(--mono); }
+    .skill h3 { font: 500 1.44rem var(--serif); margin: .7rem 0 .5rem; }
+    .skill p { color: var(--text); font-size: .89rem; line-height: 1.58; margin: 0; }
+
+    .boundary { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; }
+    .boundary > div {
+      padding: 1.9rem;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 5px;
+    }
+    .boundary .avoid { background: var(--sand); }
+    .boundary h3 { font: 500 1.75rem var(--serif); margin-bottom: 1rem; }
+    .boundary li { font-size: .89rem; color: var(--text); }
+
+    .source-link { display: inline-flex; margin-top: 1rem; font-weight: 700; font-size: .9rem; }
+
+    .closing { padding-block: clamp(4.5rem, 8.5vw, 7.5rem); }
+    .closing-panel {
+      padding: clamp(2rem, 5.5vw, 4.5rem);
+      border-radius: 8px;
+      background: var(--forest);
+      color: #fff;
+      position: relative;
+      overflow: hidden;
+    }
+    .closing-panel::after {
+      content: 'MES / CO-PILOT';
+      font: 500 clamp(2.8rem, 7vw, 6.2rem) var(--serif);
+      position: absolute;
+      color: rgba(255, 255, 255, .04);
+      bottom: -.8rem;
+      right: -1rem;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    .closing h2 {
+      font: 400 clamp(2.4rem, 5vw, 4.8rem)/1.02 var(--serif);
+      max-width: 17ch;
+      letter-spacing: -.036em;
+      margin: 1.1rem 0;
+    }
+    .closing p { color: #d1e3da; max-width: 62ch; }
+    .closing .btn {
+      border-color: #c8d9d2;
+      color: #fff;
+      position: relative;
+      z-index: 1;
+    }
+    .closing .btn:hover { background: rgba(255, 255, 255, .14); color: #fff; }
+    .closing .btn.solid { background: #fffdf8; color: var(--forest); }
+    .closing .btn.solid:hover { background: var(--mint); color: var(--forest); }
+
+    footer {
+      border-top: 1px solid var(--line);
+      padding-block: 2rem 3rem;
+      font: .75rem var(--mono);
+      color: var(--muted);
+    }
+    .footerrow { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem; }
+    .footerrow a { color: var(--forest); }
+
+    @media (max-width: 1000px) {
+      .hero-grid, .story-grid { grid-template-columns: 1fr; }
+      .overview-panel { max-width: 740px; }
+      .feature-grid { grid-template-columns: repeat(2, 1fr); }
+      .feature-grid article { border-bottom: 1px solid var(--line); }
+      .feature-grid article:nth-child(2) { border-right: 0; }
+      .feature-grid article:nth-child(n+3) { border-bottom: 0; }
+      .story-intro { position: static; }
+    }
+    @media (max-width: 700px) {
+      body { font-size: 15px; }
+      .nav-actions a:not(.btn) { display: none; }
+      .wordmark small { display: none; }
+      .hero::before { display: none; }
+      .hero h1 { font-size: clamp(2.8rem, 13vw, 4.4rem); }
+      .section-head { grid-template-columns: 1fr; gap: .85rem; }
+      .section-intro { grid-column: 1; margin: 0; }
+      .section-head h2 { font-size: clamp(2.15rem, 9.5vw, 3.3rem); }
+      .feature-grid { grid-template-columns: 1fr; }
+      .feature-grid article {
+        border-right: 0 !important;
+        border-bottom: 1px solid var(--line) !important;
+        min-height: auto;
+      }
+      .feature-grid article:last-child { border-bottom: 0 !important; }
+      .architecture-explain, .handoff-grid, .skills-grid, .boundary { grid-template-columns: 1fr; }
+      .evidence-row { grid-template-columns: 1fr; gap: .4rem; }
+      .proof-note { display: block; }
+      .proof-note p { margin-top: .5rem; }
+      .story-item h3 { font-size: 1.44rem; }
+      .btn { white-space: normal; text-align: center; }
+      .nav-actions .btn { white-space: nowrap; flex: none; padding: .42rem .82rem; font-size: .78rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .btn { transition: none; }
+    }
+    @media print {
+      .site-nav, .closing .btn, .cta-row, .skip { display: none !important; }
+      body { background: #fff; color: #163a32; font-size: 10.5pt; }
+      .hero-grid { grid-template-columns: 1fr; }
+      .overview-panel { display: none; }
+      .section { padding: 1.8rem 0; }
+      .story-intro { position: static; }
+      .media-figure, .handoff-card, .skill, .boundary > div { break-inside: avoid; }
+      .closing-panel {
+        background: #173b35 !important;
+        color: #fff !important;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-nav">
+    <div class="nav-wrap">
+      <a class="wordmark" href="#top">
+        <span class="logo" aria-hidden="true">CE</span>
+        <span>
+          <strong>Chien Escalera Duong</strong>
+          <small>AI implementation · technical solutions</small>
+        </span>
+      </a>
+      <nav class="nav-actions" aria-label="Case study navigation">
+        <a href="#problem">Origin</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#evidence">Evidence</a>
+        <a href="#transfer">Transfer</a>
+        <a class="btn" href="https://github.com/heyitschien/heyitschien/blob/main/docs/MES-CO-PILOT-CASE-STUDY.md" target="_blank" rel="noopener noreferrer">GitHub source ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero shell" id="top">
+      <div class="hero-grid">
+        <div>
+          <p class="eyebrow">Case study · Historical May 2026 milestone</p>
+          <h1>Deterministic context. <em>On-demand AI.</em></h1>
+          <p class="lede">While learning trading, I discovered TradingView Pine Script and asked how chart observations could become <strong>structured context an AI assistant can explain</strong>—reducing repeated manual orientation without letting an LLM own facts or execute orders.</p>
+          <div class="cta-row">
+            <a class="btn solid" href="#scan">Read the 60-second scan ↓</a>
+            <a class="btn" href="#architecture">Inspect the two-path design ↓</a>
+          </div>
+          <div class="meta">
+            <span class="pill milestone">Historical May 2026 milestone</span>
+            <span class="pill">Maintain-only since Jul 2026</span>
+            <span class="pill boundary-pill">Decision support · no execution</span>
+          </div>
+        </div>
+
+        <aside class="overview-panel" aria-label="MES Co-Pilot architectural boundaries">
+          <div class="panel-bar">
+            <span>MES CO-PILOT · FIELD NOTES</span>
+            <b>TWO PATHS</b>
+          </div>
+          <h2 class="panel-heading">Keep truth in code. Call AI only when asked.</h2>
+          <div class="vertical-flow">
+            <div class="flow-row">
+              <span class="stepnum">01</span>
+              <div>
+                <strong>Deterministic ingest &amp; identity</strong>
+                <p>Pine v6 alerts → Railway Express webhook → canonical alias normalization → Neon Postgres</p>
+              </div>
+            </div>
+            <div class="flow-row">
+              <span class="stepnum">02</span>
+              <div>
+                <strong>Per-stream freshness &amp; clock</strong>
+                <p>Independent stream aging, saved vs. fresh state, and market-closed UX direct to UI over REST</p>
+              </div>
+            </div>
+            <div class="flow-row">
+              <span class="stepnum">03</span>
+              <div>
+                <strong>Bounded on-demand explanation</strong>
+                <p>Evidence packet + intent router (greeting, glossary, recap, refusal) → LLM only on request</p>
+              </div>
+            </div>
+            <div class="flow-row">
+              <span class="stepnum">04</span>
+              <div>
+                <strong>Honest historical receipts</strong>
+                <p>31/31 routing (no LLM), 23/23 contracts, 25/48 stale-weekend baseline, open lock items kept visible</p>
+              </div>
+            </div>
+          </div>
+          <div class="outcome-block">
+            <span>SCOPE DISTINCTION</span>
+            <p>Independently initiated &amp; directed decision-support project—distinct from the later Autonomous Trading Systems Lab.</p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <div class="shell"><hr class="section-divider"></div>
+
+    <section class="scan-section shell" id="scan">
+      <div class="section-head">
+        <span class="section-num">01 / 60-second scan</span>
+        <h2>Structured facts first. Bounded AI second.</h2>
+        <p class="section-intro">An overview of what was built in May 2026, what I owned through AI-assisted implementation and validation, and where the public evidence stops.</p>
+      </div>
+
+      <figure class="media-figure" style="margin-bottom:2rem">
+        <img src="assets/hero.png" width="1200" height="630" fetchpriority="high" alt="MES Co-Pilot conceptual architecture summary showing Path 1 deterministic state direct to UI with no LLM on ingest, and Path 2 user-requested AI explanations through an evidence packet and intent router with no order execution.">
+        <figcaption><strong>Conceptual overview diagram (not a product screenshot):</strong> MES Co-Pilot separates deterministic state persistence from user-triggered LLM explanation.</figcaption>
+      </figure>
+
+      <div class="feature-grid">
+        <article>
+          <small>THE FRICTION</small>
+          <h3>Repeated manual chart orientation</h3>
+          <p>Multiple alert streams and sessions required manually piecing together what changed, what was current, and what was stale.</p>
+        </article>
+        <article>
+          <small>MY OWNERSHIP</small>
+          <h3>Initiated &amp; directed end to end</h3>
+          <p>Independently framed requirements, architecture, AI-assisted implementation, and validation—not sole manual coding or employment.</p>
+        </article>
+        <article>
+          <small>WHAT SHIPPED</small>
+          <h3>Webhook, Postgres, MV3 ext &amp; dashboard</h3>
+          <p>Pine v6 JSON alerts, Railway Express API, Neon PostgreSQL, local load-unpacked Chrome MV3 extension, and companion React dashboard.</p>
+        </article>
+        <article>
+          <small>THE BOUNDARY</small>
+          <h3>Historical &amp; honestly scoped</h3>
+          <p>May 2026 validation receipts only; maintain-only since July 2026; no order execution, live-service claim, or store distribution.</p>
+        </article>
+      </div>
+
+      <div class="proof-note">
+        <b>Public-safe boundary</b>
+        <p>All visuals on this page are explicitly labeled conceptual diagrams. Private repository links, URLs, credentials, strategy rules, market levels, raw payloads, and privately archived screenshots/b-roll are excluded. For the separate later research study, see <a href="https://github.com/heyitschien/autonomous-lab-case-study" target="_blank" rel="noopener noreferrer">Autonomous Trading Systems Lab ↗</a>.</p>
+      </div>
+    </section>
+
+    <div class="shell"><hr class="section-divider"></div>
+
+    <section class="section shell" id="problem">
+      <div class="story-grid">
+        <div class="story-intro">
+          <p class="eyebrow">02 / Origin &amp; problem</p>
+          <h2>Chart observations needed structure before explanation.</h2>
+          <p>While learning trading, I discovered TradingView Pine Script and asked how chart observations could become structured context an AI assistant can explain, reducing repeated manual orientation.</p>
+          <div class="story-callout">
+            <b>Core architectural conviction:</b> an AI assistant should never be the database of record. Deterministic code owns ingest, identity, freshness, and clock truth; the LLM only helps a human understand that structured evidence when asked.
+          </div>
+        </div>
+
+        <div class="story-items">
+          <article class="story-item">
+            <span class="num">01</span>
+            <div>
+              <h3>Reduce repeated manual orientation</h3>
+              <p>Returning to charts across sessions meant re-checking multiple streams and figuring out which observations were recent versus left over from an earlier session.</p>
+            </div>
+          </article>
+          <article class="story-item">
+            <span class="num">02</span>
+            <div>
+              <h3>Separate facts from language synthesis</h3>
+              <p>Running an LLM on alert ingest introduces latency, cost, and hallucination risk into state storage. Keeping ingest 100% deterministic ensured the UI always reflected persisted reality.</p>
+            </div>
+          </article>
+          <article class="story-item">
+            <span class="num">03</span>
+            <div>
+              <h3>Reconcile real-world data messiness</h3>
+              <p>Two legitimate upstream symbol formats split persistence and prevented clean merging until canonical alias normalization was added at both ingest and read time.</p>
+            </div>
+          </article>
+          <article class="story-item">
+            <span class="num">04</span>
+            <div>
+              <h3>Keep decision-support strictly bounded</h3>
+              <p>MES Co-Pilot was built for learning and structured orientation—with explicit refusal routing and zero order execution, brokerage wiring, or commercial distribution.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <div class="shell"><hr class="section-divider"></div>
+
+    <section class="section shell" id="architecture">
+      <div class="section-head">
+        <span class="section-num">03 / Two-path architecture</span>
+        <h2>State direct to UI. AI strictly on demand.</h2>
+        <p class="section-intro">Deterministic backend code ingests confirmed-bar webhook events, normalizes symbol identities, tracks per-stream freshness against a market clock, and serves REST directly to the extension and dashboard. A separate evidence packet and intent router gate every LLM call.</p>
+      </div>
+
+      <figure class="media-figure">
+        <img src="assets/architecture.png" width="1600" height="920" loading="lazy" alt="Conceptual two-path architecture diagram: Path 1 moves Pine Script v6 confirmed-bar TradingView HTTPS JSON alerts into a Node.js Express Railway webhook, Neon PostgreSQL, deterministic state aggregation with per-stream freshness and market clock, and REST directly to the locally built load-unpacked Chrome MV3 extension and companion React dashboard with no LLM on ingest. Path 2 passes a structured evidence packet through an intent router (greeting, glossary, market recap, refusal) to an on-demand LLM only when the user requests explanation or chat.">
+        <figcaption><strong>Conceptual two-path system diagram (public-safe, no private URLs or payloads):</strong> Deterministic code owns ingest, storage, freshness, and market clock; the on-demand LLM path reads a packaged evidence snapshot only when requested.</figcaption>
+      </figure>
+
+      <div class="architecture-explain">
+        <article>
+          <small>PATH 1 · DETERMINISTIC STATE</small>
+          <h3>Pine v6 → Railway Express → Neon Postgres → REST</h3>
+          <p>Confirmed-bar events leave TradingView as HTTPS JSON alerts, are validated and alias-normalized by a Node.js/Express webhook on Railway, persist in Neon PostgreSQL, and aggregate with per-stream freshness and a market clock for the locally built/load-unpacked React/TypeScript/Vite Chrome MV3 extension and companion React dashboard.</p>
+        </article>
+        <article>
+          <small>PATH 2 · ON-DEMAND EXPLANATION</small>
+          <h3>Evidence packet + intent routing → LLM on request</h3>
+          <p>When a user asks for explanation or chat inside the extension, deterministic state is assembled into a bounded evidence packet and classified across <strong>greeting</strong>, <strong>glossary</strong>, <strong>market recap</strong>, or <strong>refusal</strong> routes before invoking the LLM—never writing back to state and never executing orders.</p>
+        </article>
+      </div>
+
+      <div class="big-quote">
+        <blockquote>“No LLM on ingest. Facts are owned by deterministic code. AI explains structured state only when asked.”</blockquote>
+        <p>CORE DESIGN RULE · HISTORICAL MAY 2026 MILESTONE</p>
+      </div>
+    </section>
+
+    <div class="shell"><hr class="section-divider"></div>
+
+    <section class="section shell" id="engineering">
+      <div class="section-head">
+        <span class="section-num">04 / Hard realities solved</span>
+        <h2>Identity reconciliation, stream freshness, and CI hygiene.</h2>
+        <p class="section-intro">The most instructive work happened where clean architecture met messy real-world inputs, asynchronous stream aging, and market closures.</p>
+      </div>
+
+      <div class="handoff-grid">
+        <article class="handoff-card ownership">
+          <small>IDENTITY RECONCILIATION · SHIPPED MAY 15, 2026</small>
+          <h3>Canonical alias normalization</h3>
+          <ul>
+            <li>Two legitimate symbol formats split persistence and state merging across streams.</li>
+            <li>Shipped canonical alias normalization at both <strong>ingest</strong> and <strong>read</strong> on May 15, 2026.</li>
+            <li><strong>Honest hygiene boundary:</strong> legacy database rows prior to May 15 were deliberately <em>not backfilled</em> and kept transparently documented.</li>
+          </ul>
+        </article>
+
+        <article class="handoff-card">
+          <small>FRESHNESS &amp; OPERATING-HOURS UX</small>
+          <h3>Per-stream aging &amp; market-closed states</h3>
+          <ul>
+            <li>Multiple evidence streams age independently rather than sharing one global timestamp.</li>
+            <li>Explicit <strong>saved vs. fresh</strong> UX states plus a deterministic <strong>market clock</strong>.</li>
+            <li>Prevented stale after-hours or weekend snapshots from appearing like active market updates.</li>
+          </ul>
+        </article>
+
+        <article class="handoff-card">
+          <small>INTENT ROUTING &amp; BOUNDED CHAT</small>
+          <h3>Four explicit conversation routes</h3>
+          <ul>
+            <li>Separated <strong>greeting</strong>, <strong>glossary</strong>, <strong>market recap</strong>, and <strong>refusal</strong> routing deterministically.</li>
+            <li>Avoided sending out-of-scope or trivial prompts blindly to open-ended generation.</li>
+            <li>Grounded market recaps in the deterministic evidence packet and freshness cues.</li>
+          </ul>
+        </article>
+
+        <article class="handoff-card">
+          <small>DELIVERY &amp; CI DEFINITION</small>
+          <h3>Repeatable preflight and deployment checks</h3>
+          <ul>
+            <li>Defined CI with <strong>GitHub Actions</strong>, <strong>Docker</strong>, <strong>module/routing preflight</strong>, and a <strong>health probe</strong>.</li>
+            <li>Built and deployed the backend; recorded production health, state, and chat checks on May 23, 2026.</li>
+            <li>Chrome MV3 extension remained locally built / load-unpacked—not published to the Chrome Web Store.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <div class="shell"><hr class="section-divider"></div>
+
+    <section class="section shell" id="evidence">
+      <div class="section-head">
+        <span class="section-num">05 / Recorded validation</span>
+        <h2>Historical May 2026 receipts—including what wasn’t green.</h2>
+        <p class="section-intro">Deterministic routing and contract checks are reported separately from end-to-end LLM chat baselines and unresolved lock-checklist items. Maintain-only since July 2026; no current service verification is claimed.</p>
+      </div>
+
+      <figure class="media-figure">
+        <img src="assets/evidence-panel.png" width="1600" height="840" loading="lazy" alt="Quality and trust evidence panel displaying four historical May 2026 receipts: 31/31 routing-only checks without LLM on May 26, 23/23 recorded production contract cases on May 24, 25/48 full chat behavior baseline during stale weekend conditions on May 23, and pending thread defect and hardening items on the May 24 lock checklist, plus a bottom strip of explicit non-claims.">
+        <figcaption><strong>Quality &amp; trust evidence panel (historical May 2026 receipts):</strong> Separates deterministic passes from stale-weekend chat baseline results and open May 24 lock-checklist items.</figcaption>
+      </figure>
+
+      <div class="evidence-table" role="region" aria-label="Historical May 2026 validation ledger">
+        <div class="evidence-row">
+          <strong>May 26, 2026 · Routing-only suite</strong>
+          <span class="badge">31 / 31 (no LLM)</span>
+          <p>Verified greeting, glossary, market recap, and refusal routing deterministically without calling an LLM.</p>
+        </div>
+        <div class="evidence-row">
+          <strong>May 24, 2026 · Production contracts</strong>
+          <span class="badge">23 / 23 recorded</span>
+          <p>Recorded production contract cases covering expected API/state payload behavior.</p>
+        </div>
+        <div class="evidence-row">
+          <strong>May 23, 2026 · Deployed prod checks</strong>
+          <span class="badge">Health · state · chat</span>
+          <p>Recorded historical production health, state, and chat checks on the deployed backend. Screenshots and b-roll were archived privately and are not supplied here.</p>
+        </div>
+        <div class="evidence-row">
+          <strong>May 23, 2026 · Full chat baseline</strong>
+          <span class="badge warn">25 / 48 baseline</span>
+          <p>End-to-end chat behavior baseline recorded during stale weekend market-closed conditions—kept visible so deterministic passes are never mistaken for full LLM reliability.</p>
+        </div>
+        <div class="evidence-row">
+          <strong>May 24, 2026 · Lock checklist</strong>
+          <span class="badge warn">Pending items</span>
+          <p>A thread defect and hardening items remained pending on the May 24 lock checklist. Legacy pre-May-15 database rows remained unbackfilled.</p>
+        </div>
+        <div class="evidence-row">
+          <strong>July 2026+ · Lifecycle status</strong>
+          <span class="badge warn">Maintain-only</span>
+          <p>Historical milestone in maintain-only posture since July 2026. No current live-service verification or uptime claim is made.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="shell"><hr class="section-divider"></div>
+
+    <section class="section shell" id="transfer">
+      <div class="section-head">
+        <span class="section-num">06 / Role transfer</span>
+        <h2>Why a personal decision-support build transfers directly to B2B implementation.</h2>
+        <p class="section-intro">The domain was personal chart orientation; the operational patterns are the exact problems customer-facing AI implementation and technical solutions teams solve every week.</p>
+      </div>
+
+      <div class="skills-grid">
+        <article class="skill">
+          <small>01 / IDENTITY</small>
+          <h3>CRM identity reconciliation</h3>
+          <p>Two valid external identifier formats split persistence until canonical alias normalization reconciled ingest and read paths—while honestly tracking unbackfilled legacy records instead of silently mutating history.</p>
+        </article>
+        <article class="skill">
+          <small>02 / DATA TRUST</small>
+          <h3>Business data freshness</h3>
+          <p>Real operational sources update on different cadences. Per-stream aging, saved-vs-fresh indicators, and market-clock/operating-hours UX keep users from making decisions on silently stale context.</p>
+        </article>
+        <article class="skill">
+          <small>03 / ADOPTION</small>
+          <h3>User enablement</h3>
+          <p>Turning raw webhook events into structured orientation summaries, educational glossary explanations, and clear refusal boundaries reduces repeated manual lookup without overpromising automation.</p>
+        </article>
+        <article class="skill">
+          <small>04 / RIGOR</small>
+          <h3>Layered AI evaluation</h3>
+          <p>Keeping deterministic routing checks (31/31 no-LLM), contract verification (23/23), full chat baselines (25/48 stale weekend), and pending defects distinct prevents claim inflation during AI rollouts.</p>
+        </article>
+      </div>
+    </section>
+
+    <div class="shell"><hr class="section-divider"></div>
+
+    <section class="section shell" id="boundaries">
+      <div class="section-head">
+        <span class="section-num">07 / Attribution &amp; boundaries</span>
+        <h2>Credibility lives in what you refuse to overclaim.</h2>
+        <p class="section-intro">Every fact in this public-safe edition comes from sanitized May 2026 project records. Nothing outside that boundary is implied.</p>
+      </div>
+
+      <div class="boundary">
+        <div>
+          <h3>What this milestone demonstrates</h3>
+          <ul>
+            <li>End-to-end architecture and integration across webhooks, PostgreSQL, REST, React dashboard, and locally loaded Chrome MV3 extension</li>
+            <li>Clean separation between deterministic state authority and bounded on-demand LLM synthesis</li>
+            <li>Practical solutions for symbol alias reconciliation, per-stream freshness, market-closed UX, and intent routing</li>
+            <li>Disciplined validation reporting that surfaces both deterministic passes and open chat/hardening gaps</li>
+          </ul>
+        </div>
+        <div class="avoid">
+          <h3>What it does not claim</h3>
+          <ul>
+            <li>Sole manual coding or formal employment</li>
+            <li>Current live-service verification or full production reliability</li>
+            <li>Trading performance, profitability, order execution, or direct-exchange connectivity</li>
+            <li>Customers, revenue, or Chrome Web Store distribution</li>
+            <li>Equivalence with the separate <a href="https://github.com/heyitschien/autonomous-lab-case-study" target="_blank" rel="noopener noreferrer">Autonomous Trading Systems Lab</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="architecture-explain">
+        <article>
+          <small>AI &amp; HUMAN ACCOUNTABILITY</small>
+          <h3>AI-assisted execution, human-owned decisions.</h3>
+          <p>I independently initiated and directed AI-assisted implementation and validation—owning the problem framing, two-path architecture, deterministic truth boundary, canonical alias fix, freshness UX rules, and honest scope limits.</p>
+          <a class="source-link" href="https://github.com/heyitschien/heyitschien/blob/main/docs/MODEL-AND-TOOL-ATTRIBUTION.md" target="_blank" rel="noopener noreferrer">Read model &amp; tool attribution ↗</a>
+        </article>
+        <article>
+          <small>CANONICAL SOURCE &amp; RELATED WORK</small>
+          <h3>Markdown stays canonical.</h3>
+          <p>This GitHub Pages edition mirrors the canonical Markdown case study in the public profile repository and stays distinct from the later Autonomous Trading Systems Lab.</p>
+          <a class="source-link" href="https://github.com/heyitschien/heyitschien/blob/main/docs/MES-CO-PILOT-CASE-STUDY.md" target="_blank" rel="noopener noreferrer">Read canonical Markdown case study ↗</a>
+        </article>
+      </div>
+    </section>
+
+    <section class="closing shell">
+      <div class="closing-panel">
+        <p class="eyebrow" style="color:#b4d8c8">The takeaway</p>
+        <h2>Make the facts deterministic. Keep the AI honest.</h2>
+        <p>MES Co-Pilot reflects how I approach AI implementation: ground the workflow in reliable deterministic state, reconcile messy real-world identifiers, surface data freshness plainly, invoke AI only where it adds clarity, and report validation boundaries without spin.</p>
+        <div class="cta-row">
+          <a class="btn solid" href="https://github.com/heyitschien/heyitschien#start-here" target="_blank" rel="noopener noreferrer">Back to profile Start here ↗</a>
+          <a class="btn" href="https://github.com/heyitschien/autonomous-lab-case-study" target="_blank" rel="noopener noreferrer">Compare: Autonomous Lab ↗</a>
+          <a class="btn" href="https://www.linkedin.com/in/chien-escalera-duong/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+          <a class="btn" href="mailto:heyitschien@gmail.com">Email ↗</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="shell footerrow">
+      <div>© 2026 Chien Escalera Duong · Los Angeles, California</div>
+      <div>
+        <a href="https://github.com/heyitschien/heyitschien#start-here" target="_blank" rel="noopener noreferrer">Profile README ↗</a>
+        &nbsp;·&nbsp;
+        <a href="https://github.com/heyitschien/heyitschien/blob/main/docs/MES-CO-PILOT-CASE-STUDY.md" target="_blank" rel="noopener noreferrer">Canonical Markdown ↗</a>
+        &nbsp;·&nbsp;
+        <a href="https://github.com/heyitschien/heyitschien/blob/main/docs/CAPABILITY-EVIDENCE-MAP.md" target="_blank" rel="noopener noreferrer">Capability map ↗</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

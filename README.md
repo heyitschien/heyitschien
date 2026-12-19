@@ -68,7 +68,23 @@ Contributed as a volunteer—not an employee—to Hack for LA's TDM Calculator, 
 </details>
 
 <details>
-  <summary><strong>04 · Autonomous Trading Systems Lab</strong> · Requirements, validation, and human gates</summary>
+  <summary><strong>04 · MES Co-Pilot</strong> · Deterministic context &amp; on-demand AI</summary>
+
+<p align="center">
+  <a href="https://heyitschien.github.io/heyitschien/case-studies/mes-co-pilot/">
+    <img src="assets/portfolio/mes-co-pilot/hero.png" alt="MES Co-Pilot conceptual architecture summary — deterministic chart-event state direct to UI with no LLM on ingest, and bounded on-demand AI explanations with no order execution" width="720" />
+  </a>
+</p>
+
+An independently initiated and directed decision-support/education build (not employment, not sole manual coding, and **distinct from the later Autonomous Trading Systems Lab**). Built to turn TradingView Pine Script v6 chart observations into structured state an AI assistant can explain on demand—reducing repeated manual orientation while keeping **no LLM on ingest, facts owned by deterministic code, and no order execution**.
+
+Historical **May 2026** milestone (maintain-only since July 2026; no current live-service verification): Pine v6 JSON alerts → Railway Node.js/Express webhook → Neon PostgreSQL → deterministic state, canonical symbol alias reconciliation (shipped May 15; legacy rows not backfilled), per-stream freshness, and market clock → REST → locally built/load-unpacked React/TypeScript/Vite Chrome MV3 extension (not store distribution) and companion dashboard, plus separate evidence-packet and intent-routed on-demand LLM explanations. Historical receipts: **31/31** routing-only (no LLM, May 26), **23/23** recorded production contracts (May 24), **25/48** stale-weekend chat baseline (May 23), with May 24 lock-checklist thread defect/hardening kept transparently pending. No trading performance, customer/revenue, full reliability, or direct-exchange claims.
+
+**[Open the visual case study →](https://heyitschien.github.io/heyitschien/case-studies/mes-co-pilot/)** · **[Read the canonical summary →](docs/MES-CO-PILOT-CASE-STUDY.md)** · **[Compare: Autonomous Lab →](https://github.com/heyitschien/autonomous-lab-case-study)**
+</details>
+
+<details>
+  <summary><strong>05 · Autonomous Trading Systems Lab</strong> · Requirements, validation, and human gates</summary>
 
 <p align="center">
   <a href="https://github.com/heyitschien/autonomous-lab-case-study">
@@ -84,7 +100,7 @@ The public case study was **reconciled with current project status on 2026-10-04
 </details>
 
 <details>
-  <summary><strong>05 · Cousin Radio</strong> · Shipped product</summary>
+  <summary><strong>06 · Cousin Radio</strong> · Shipped product</summary>
 
 <p align="center">
   <a href="https://cousinradio.com">
@@ -103,11 +119,11 @@ Led a live family music product from user observation through requirements, AI-a
 | Capability | What that means in practice | Evidence |
 | --- | --- | --- |
 | **Workflow discovery and scoping** | Understand the user, current process, friction, dependencies, constraints, and definition of success. | [Paid client implementation](docs/PAID-CLIENT-IMPLEMENTATION-CASE-STUDY.md) · [Cousin Radio](https://github.com/heyitschien/cousin-radio/blob/main/docs/EMPLOYER-PROOF.md) |
-| **Requirements and system design** | Convert ambiguity into business rules, acceptance criteria, owners, boundaries, and an executable implementation path. | [Autonomous Trading Systems Lab](https://heyitschien.github.io/autonomous-lab-case-study/full-case-study/) · [Paid client implementation](docs/PAID-CLIENT-IMPLEMENTATION-CASE-STUDY.md) · [Can AI Yet?](docs/CAN-AI-YET-CASE-STUDY.md) |
-| **Configuration and integration** | Connect tools, interfaces, environments, data flows, and deployment workflows in a deliberate sequence. | [Paid client implementation](docs/PAID-CLIENT-IMPLEMENTATION-CASE-STUDY.md) · [Hack for LA — merged PR #3531](https://github.com/hackforla/tdm-calculator/pull/3531) · [Can AI Yet?](docs/CAN-AI-YET-CASE-STUDY.md) |
-| **Validation and diagnosis** | Compare expected versus actual behavior using tests, logs, screenshots, browser evidence, CI, and repeatable checks. | [Can AI Yet?](docs/CAN-AI-YET-CASE-STUDY.md) · [Autonomous Trading Systems Lab validation gates](https://heyitschien.github.io/autonomous-lab-case-study/validation-and-risk-gates/) · [Hack for LA — merged PR #3531](https://github.com/hackforla/tdm-calculator/pull/3531) |
-| **User enablement and handoff** | Explain the system clearly, conduct walkthroughs, document ownership, separate completed work from open dependencies, and leave a usable next step. | [Paid client implementation](docs/PAID-CLIENT-IMPLEMENTATION-CASE-STUDY.md) · [Career Development OS](docs/CAREER-OPERATING-SYSTEM-CASE-STUDY.md) |
-| **AI workflow evaluation** | Design evals, preserve machine evidence, run correction/review loops, and keep unproven capabilities labeled unproven. | [Can AI Yet?](docs/CAN-AI-YET-CASE-STUDY.md) · [Implementation + AI systems](docs/IMPLEMENTATION-AI-SYSTEMS.md) |
+| **Requirements and system design** | Convert ambiguity into business rules, acceptance criteria, owners, boundaries, and an executable implementation path. | [Autonomous Trading Systems Lab](https://heyitschien.github.io/autonomous-lab-case-study/full-case-study/) · [Paid client implementation](docs/PAID-CLIENT-IMPLEMENTATION-CASE-STUDY.md) · [Can AI Yet?](docs/CAN-AI-YET-CASE-STUDY.md) · [MES Co-Pilot](docs/MES-CO-PILOT-CASE-STUDY.md) |
+| **Configuration and integration** | Connect tools, interfaces, environments, data flows, and deployment workflows in a deliberate sequence. | [Paid client implementation](docs/PAID-CLIENT-IMPLEMENTATION-CASE-STUDY.md) · [Hack for LA — merged PR #3531](https://github.com/hackforla/tdm-calculator/pull/3531) · [Can AI Yet?](docs/CAN-AI-YET-CASE-STUDY.md) · [MES Co-Pilot](docs/MES-CO-PILOT-CASE-STUDY.md) |
+| **Validation and diagnosis** | Compare expected versus actual behavior using tests, logs, screenshots, browser evidence, CI, and repeatable checks. | [Can AI Yet?](docs/CAN-AI-YET-CASE-STUDY.md) · [Autonomous Trading Systems Lab validation gates](https://heyitschien.github.io/autonomous-lab-case-study/validation-and-risk-gates/) · [Hack for LA — merged PR #3531](https://github.com/hackforla/tdm-calculator/pull/3531) · [MES Co-Pilot](docs/MES-CO-PILOT-CASE-STUDY.md) |
+| **User enablement and handoff** | Explain the system clearly, conduct walkthroughs, document ownership, separate completed work from open dependencies, and leave a usable next step. | [Paid client implementation](docs/PAID-CLIENT-IMPLEMENTATION-CASE-STUDY.md) · [MES Co-Pilot](docs/MES-CO-PILOT-CASE-STUDY.md) · [Career Development OS](docs/CAREER-OPERATING-SYSTEM-CASE-STUDY.md) |
+| **AI workflow evaluation** | Design evals, preserve machine evidence, run correction/review loops, and keep unproven capabilities labeled unproven. | [Can AI Yet?](docs/CAN-AI-YET-CASE-STUDY.md) · [MES Co-Pilot](docs/MES-CO-PILOT-CASE-STUDY.md) · [Implementation + AI systems](docs/IMPLEMENTATION-AI-SYSTEMS.md) |
 | **AI-assisted execution** | Coordinate AI tools for research, implementation, testing, and documentation while keeping human accountability and approval explicit. | [Implementation + AI systems](docs/IMPLEMENTATION-AI-SYSTEMS.md) · [Model and tool attribution](docs/MODEL-AND-TOOL-ATTRIBUTION.md) |
 
 ## How I work

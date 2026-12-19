@@ -11,6 +11,8 @@ Primary recruiter story is **AI Implementation · Technical Solutions**, grounde
 | [CAN-AI-YET-CASE-STUDY.md](CAN-AI-YET-CASE-STUDY.md) | AI capability evaluation lab — contracts, evals, evidence, honest proof states |
 | [PAID-CLIENT-IMPLEMENTATION-CASE-STUDY.md](PAID-CLIENT-IMPLEMENTATION-CASE-STUDY.md) | Flagship paid client implementation — real external customer proof |
 | [case-studies/paid-client-implementation/](case-studies/paid-client-implementation/) | Visual web edition ([live page](https://heyitschien.github.io/heyitschien/case-studies/paid-client-implementation/)) and 6-page PDF of the paid client case study; the Markdown above stays canonical |
+| [MES-CO-PILOT-CASE-STUDY.md](MES-CO-PILOT-CASE-STUDY.md) | Flagship MES Co-Pilot case study — deterministic state pipeline, symbol reconciliation, per-stream freshness, and on-demand AI (historical May 2026 milestone; distinct from Autonomous Lab) |
+| [case-studies/mes-co-pilot/](case-studies/mes-co-pilot/) | Visual web edition ([live page](https://heyitschien.github.io/heyitschien/case-studies/mes-co-pilot/)) of the MES Co-Pilot case study; the Markdown above stays canonical |
 | [VISUAL-CASE-STUDY-STANDARD.md](VISUAL-CASE-STUDY-STANDARD.md) | Reusable pattern for short visual summaries and deeper public showcase repositories |
 | [AI-WORKFLOW-CASE-STUDIES.md](AI-WORKFLOW-CASE-STUDIES.md) | Evidence hierarchy across flagship + supporting work |
 | [IMPLEMENTATION-AI-SYSTEMS.md](IMPLEMENTATION-AI-SYSTEMS.md) | Reusable implementation loop and public proof map |
@@ -32,8 +34,9 @@ Internal audit and evidence-registry files remain local-only and are not part of
 1. Can AI Yet? — AI capability evaluation / honest proof states
 2. Paid client implementation — real external customer delivery and handoff
 3. Hack for LA — external-team implementation, peer review, and public contribution history
-4. Autonomous Trading Systems Lab — requirements, validation, and human decision gates
-5. Cousin Radio — shipped product and user-driven iteration
+4. MES Co-Pilot — deterministic state pipeline, freshness UX, and bounded on-demand AI (historical May 2026 milestone; distinct from Autonomous Lab)
+5. Autonomous Trading Systems Lab — requirements, validation, and human decision gates
+6. Cousin Radio — shipped product and user-driven iteration
 Supporting system: Career Development Operating System
 Optional technical proof: Chrome Extension Tester MCP
 ```
