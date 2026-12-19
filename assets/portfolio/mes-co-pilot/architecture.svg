@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 920" width="1600" height="920" role="img" aria-labelledby="title desc">
+  <title id="title">MES Co-Pilot two-path architecture diagram</title>
+  <desc id="desc">Conceptual architecture diagram separating Path 1 (deterministic TradingView Pine v6 alert ingest through Express Railway webhook, Neon PostgreSQL, state aggregation, per-stream freshness, market clock, and REST directly to the local-unpacked Chrome MV3 extension and React dashboard with no LLM on ingest) from Path 2 (on-demand LLM explanation routed through an evidence packet and intent router only when the user requests chat), plus hard boundaries and CI definition.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1600" y2="920" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F7F4ED"/>
+      <stop offset="100%" stop-color="#E8F0EC"/>
+    </linearGradient>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#1F6357"/>
+    </marker>
+    <marker id="arr-rust" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#B65C3C"/>
+    </marker>
+    <marker id="arr-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#4B6660"/>
+    </marker>
+  </defs>
+
+  <rect width="1600" height="920" fill="url(#bg)"/>
+
+  <!-- Header -->
+  <text x="64" y="58" fill="#B65C3C" font-family="Menlo, 'Courier New', monospace" font-size="14" font-weight="700" letter-spacing="2.2">CONCEPTUAL ARCHITECTURE DIAGRAM · PUBLIC-SAFE · NOT A SCREENSHOT</text>
+  <text x="64" y="108" fill="#173B35" font-family="Georgia, 'Times New Roman', serif" font-size="42" font-weight="700">Two-path design: state direct to UI, AI strictly on demand</text>
+  <text x="64" y="144" fill="#405954" font-family="'Helvetica Neue', Arial, sans-serif" font-size="20">Deterministic backend code owns ingest, symbol identity, freshness, and clock truth. The LLM only explains structured evidence when asked.</text>
+
+  <!-- LANE 1: DETERMINISTIC STATE PATH -->
+  <rect x="64" y="182" width="1472" height="230" rx="18" fill="#EEF5F1" stroke="#95BDB0" stroke-width="1.8"/>
+  <text x="92" y="218" fill="#173B35" font-family="Menlo, 'Courier New', monospace" font-size="14" font-weight="700" letter-spacing="1.6">PATH 1 · DETERMINISTIC STATE PIPELINE (ALWAYS DIRECT TO UI)</text>
+  <rect x="1256" y="198" width="252" height="28" rx="14" fill="#173B35"/>
+  <text x="1382" y="216" text-anchor="middle" fill="#EAF3EE" font-family="Menlo, 'Courier New', monospace" font-size="12" font-weight="700" letter-spacing="1">NO LLM ON INGEST</text>
+
+  <!-- Lane 1 Nodes -->
+  <g font-family="'Helvetica Neue', Arial, sans-serif">
+    <!-- Node 1 -->
+    <rect x="92" y="242" width="244" height="142" rx="14" fill="#FFFDF8" stroke="#95BDB0" stroke-width="1.6"/>
+    <text x="112" y="272" fill="#1F6357" font-family="Menlo, 'Courier New', monospace" font-size="12" font-weight="700">01 · SIGNAL SOURCE</text>
+    <text x="112" y="304" fill="#173B35" font-size="21" font-weight="700">Pine Script v6</text>
+    <text x="112" y="332" fill="#465E59" font-size="15">Confirmed-bar events</text>
+    <text x="112" y="356" fill="#465E59" font-size="15">TradingView HTTPS JSON</text>
+    <line x1="336" y1="313" x2="376" y2="313" stroke="#1F6357" stroke-width="2.5" marker-end="url(#arr-teal)"/>
+
+    <!-- Node 2 -->
+    <rect x="382" y="242" width="252" height="142" rx="14" fill="#FFFDF8" stroke="#95BDB0" stroke-width="1.6"/>
+    <text x="402" y="272" fill="#1F6357" font-family="Menlo, 'Courier New', monospace" font-size="12" font-weight="700">02 · WEBHOOK INGEST</text>
+    <text x="402" y="304" fill="#173B35" font-size="21" font-weight="700">Node / Express</text>
+    <text x="402" y="332" fill="#465E59" font-size="15">Railway HTTPS webhook</text>
+    <text x="402" y="356" fill="#465E59" font-size="15">Validate + alias normalize</text>
+    <line x1="634" y1="313" x2="674" y2="313" stroke="#1F6357" stroke-width="2.5" marker-end="url(#arr-teal)"/>
+
+    <!-- Node 3 -->
+    <rect x="680" y="242" width="232" height="142" rx="14" fill="#FFFDF8" stroke="#95BDB0" stroke-width="1.6"/>
+    <text x="700" y="272" fill="#1F6357" font-family="Menlo, 'Courier New', monospace" font-size="12" font-weight="700">03 · PERSISTENCE</text>
+    <text x="700" y="304" fill="#173B35" font-size="21" font-weight="700">Neon PostgreSQL</text>
+    <text x="700" y="332" fill="#465E59" font-size="15">Validated event rows</text>
+    <text x="700" y="356" fill="#465E59" font-size="15">Read-side alias merge</text>
+    <line x1="912" y1="313" x2="952" y2="313" stroke="#1F6357" stroke-width="2.5" marker-end="url(#arr-teal)"/>
+
+    <!-- Node 4 -->
+    <rect x="958" y="242" width="256" height="142" rx="14" fill="#FFFDF8" stroke="#1F6357" stroke-width="2.2"/>
+    <text x="978" y="272" fill="#1F6357" font-family="Menlo, 'Courier New', monospace" font-size="12" font-weight="700">04 · DETERMINISTIC STATE</text>
+    <text x="978" y="304" fill="#173B35" font-size="21" font-weight="700">State + Freshness</text>
+    <text x="978" y="332" fill="#465E59" font-size="15">Per-stream age tracking</text>
+    <text x="978" y="356" fill="#465E59" font-size="15">Market clock · saved/fresh</text>
+    <line x1="1214" y1="313" x2="1254" y2="313" stroke="#1F6357" stroke-width="2.5" marker-end="url(#arr-teal)"/>
+
+    <!-- Node 5 -->
+    <rect x="1260" y="242" width="248" height="142" rx="14" fill="#173B35"/>
+    <text x="1280" y="272" fill="#A6D0C0" font-family="Menlo, 'Courier New', monospace" font-size="12" font-weight="700">05 · REST · SURFACES</text>
+    <text x="1280" y="304" fill="#FFFDF8" font-size="21" font-weight="700">Extension &amp; UI</text>
+    <text x="1280" y="332" fill="#D9EAE2" font-size="15">React / TS / Vite MV3 ext</text>
+    <text x="1280" y="356" fill="#D9EAE2" font-size="15">Local unpacked + dashboard</text>
+  </g>
+
+  <!-- LANE 2: ON-DEMAND AI EXPLANATION PATH -->
+  <rect x="64" y="460" width="1472" height="214" rx="18" fill="#F8F0EA" stroke="#DCB9A8" stroke-width="1.8"/>
+  <text x="164" y="496" fill="#9A492D" font-family="Menlo, 'Courier New', monospace" font-size="14" font-weight="700" letter-spacing="1.6">PATH 2 · ON-DEMAND EXPLANATION &amp; CHAT (USER-TRIGGERED ONLY)</text>
+  <rect x="1220" y="476" width="288" height="28" rx="14" fill="#B65C3C"/>
+  <text x="1364" y="494" text-anchor="middle" fill="#FFFDF8" font-family="Menlo, 'Courier New', monospace" font-size="12" font-weight="700" letter-spacing="1">FACTS OWNED BY CODE</text>
+
+  <!-- Connector from Deterministic State down to Evidence Packet (painted above Lane 2 frame) -->
+  <path d="M 1086 384 L 1086 436 L 128 436 L 128 512" fill="none" stroke="#4B6660" stroke-width="2.4" stroke-dasharray="7 5" marker-end="url(#arr-ink)"/>
+  <rect x="446" y="422" width="468" height="28" rx="14" fill="#FFFDF8" stroke="#CFC9BC" stroke-width="1.2"/>
+  <text x="680" y="440" text-anchor="middle" fill="#3E5752" font-family="Menlo, 'Courier New', monospace" font-size="11.5" font-weight="700">STRUCTURED STATE SNAPSHOT PASSED ONLY WHEN USER ASKS</text>
+
+  <!-- Lane 2 Nodes -->
+  <g font-family="'Helvetica Neue', Arial, sans-serif">
+    <!-- B1 -->
+    <rect x="92" y="520" width="296" height="128" rx="14" fill="#FFFDF8" stroke="#D7B1A0" stroke-width="1.6"/>
+    <text x="114" y="550" fill="#B65C3C" font-family="Menlo, 'Courier New', monospace" font-size="12" font-weight="700">A · GROUNDED INPUT</text>
+    <text x="114" y="582" fill="#173B35" font-size="21" font-weight="700">Evidence Packet</text>
+    <text x="114" y="610" fill="#465E59" font-size="15">Aggregated state + per-stream</text>
+    <text x="114" y="632" fill="#465E59" font-size="15">freshness &amp; market-closed status</text>
+    <line x1="388" y1="584" x2="434" y2="584" stroke="#B65C3C" stroke-width="2.5" marker-end="url(#arr-rust)"/>
+
+    <!-- B2 -->
+    <rect x="440" y="520" width="320" height="128" rx="14" fill="#FFFDF8" stroke="#D7B1A0" stroke-width="1.6"/>
+    <text x="462" y="550" fill="#B65C3C" font-family="Menlo, 'Courier New', monospace" font-size="12" font-weight="700">B · DETERMINISTIC ROUTER</text>
+    <text x="462" y="582" fill="#173B35" font-size="21" font-weight="700">Intent Classification</text>
+    <text x="462" y="610" fill="#465E59" font-size="15">Greeting · glossary · market recap</text>
+    <text x="462" y="632" fill="#465E59" font-size="15">or explicit refusal (31/31 no-LLM)</text>
+    <line x1="760" y1="584" x2="806" y2="584" stroke="#B65C3C" stroke-width="2.5" marker-end="url(#arr-rust)"/>
+
+    <!-- B3 -->
+    <rect x="812" y="520" width="320" height="128" rx="14" fill="#FFFDF8" stroke="#D7B1A0" stroke-width="1.6"/>
+    <text x="834" y="550" fill="#B65C3C" font-family="Menlo, 'Courier New', monospace" font-size="12" font-weight="700">C · BOUNDED SYNTHESIS</text>
+    <text x="834" y="582" fill="#173B35" font-size="21" font-weight="700">On-Demand LLM</text>
+    <text x="834" y="610" fill="#465E59" font-size="15">Called only on explanation/chat</text>
+    <text x="834" y="632" fill="#465E59" font-size="15">Explains context; never writes state</text>
+    <line x1="1132" y1="584" x2="1178" y2="584" stroke="#B65C3C" stroke-width="2.5" marker-end="url(#arr-rust)"/>
+
+    <!-- B4 -->
+    <rect x="1184" y="520" width="324" height="128" rx="14" fill="#9A492D"/>
+    <text x="1206" y="550" fill="#F8D8C8" font-family="Menlo, 'Courier New', monospace" font-size="12" font-weight="700">D · EXTENSION ASSISTANT</text>
+    <text x="1206" y="582" fill="#FFFDF8" font-size="21" font-weight="700">User Orientation</text>
+    <text x="1206" y="610" fill="#F7E4DB" font-size="15">Plain-language chart context</text>
+    <text x="1206" y="632" fill="#F7E4DB" font-size="15">No order routing or trade advice</text>
+  </g>
+
+  <!-- BOTTOM GUARDRAILS & ENGINEERING STRIP -->
+  <g transform="translate(64, 704)" font-family="'Helvetica Neue', Arial, sans-serif">
+    <!-- Card 1 -->
+    <rect x="0" y="0" width="470" height="168" rx="14" fill="#FFFDF8" stroke="#CFC9BC" stroke-width="1.5"/>
+    <rect x="0" y="0" width="10" height="168" rx="5" fill="#173B35"/>
+    <text x="28" y="36" fill="#1F6357" font-family="Menlo, 'Courier New', monospace" font-size="12.5" font-weight="700" letter-spacing="1.2">IDENTITY &amp; DATA RECONCILIATION</text>
+    <text x="28" y="68" fill="#173B35" font-size="20" font-weight="700">Canonical alias normalization</text>
+    <text x="28" y="98" fill="#465E59" font-size="15">Two legitimate symbol formats previously split</text>
+    <text x="28" y="122" fill="#465E59" font-size="15">persistence &amp; merge. Ingest + read alias</text>
+    <text x="28" y="146" fill="#465E59" font-size="15">normalization shipped May 15; legacy not backfilled.</text>
+
+    <!-- Card 2 -->
+    <rect x="501" y="0" width="470" height="168" rx="14" fill="#FFFDF8" stroke="#CFC9BC" stroke-width="1.5"/>
+    <rect x="501" y="0" width="10" height="168" rx="5" fill="#B65C3C"/>
+    <text x="529" y="36" fill="#9A492D" font-family="Menlo, 'Courier New', monospace" font-size="12.5" font-weight="700" letter-spacing="1.2">FRESHNESS &amp; MARKET CLOCK UX</text>
+    <text x="529" y="68" fill="#173B35" font-size="20" font-weight="700">Independent stream aging</text>
+    <text x="529" y="98" fill="#465E59" font-size="15">Evidence streams age independently. UI separates</text>
+    <text x="529" y="122" fill="#465E59" font-size="15">saved vs. fresh state and reflects market-closed</text>
+    <text x="529" y="146" fill="#465E59" font-size="15">windows so stale readings are never framed as live.</text>
+
+    <!-- Card 3 -->
+    <rect x="1002" y="0" width="470" height="168" rx="14" fill="#FFFDF8" stroke="#CFC9BC" stroke-width="1.5"/>
+    <rect x="1002" y="0" width="10" height="168" rx="5" fill="#5D877A"/>
+    <text x="1030" y="36" fill="#1F6357" font-family="Menlo, 'Courier New', monospace" font-size="12.5" font-weight="700" letter-spacing="1.2">CI &amp; HARD SYSTEM BOUNDARIES</text>
+    <text x="1030" y="68" fill="#173B35" font-size="20" font-weight="700">CI gates · zero execution</text>
+    <text x="1030" y="98" fill="#465E59" font-size="15">GitHub Actions, Docker, module/routing preflight,</text>
+    <text x="1030" y="122" fill="#465E59" font-size="15">and health probe. Decision-support/education only:</text>
+    <text x="1030" y="146" fill="#465E59" font-size="15">no broker orders, no store publish, no live claim.</text>
+  </g>
+</svg>

@@ -13,6 +13,10 @@ Optimized previews for the public GitHub profile README and case studies.
 | `paid-client-case-study/workflow.png` | Anonymized implementation architecture diagram |
 | `paid-client-case-study/evidence-panels.png` | Public-safe validation / enablement evidence panels |
 | `paid-client-case-study/*.svg` | Source vectors retained alongside PNG renders |
+| `mes-co-pilot/hero.png` | Flagship MES Co-Pilot 1200×630 share/README hero diagram (PNG for GitHub rendering) |
+| `mes-co-pilot/architecture.png` | MES Co-Pilot two-path conceptual architecture diagram (state direct to UI, AI on demand) |
+| `mes-co-pilot/evidence-panel.png` | MES Co-Pilot historical May 2026 quality/trust evidence panel |
+| `mes-co-pilot/*.svg` | Source vectors retained alongside PNG renders (web PNG copies also under `docs/case-studies/mes-co-pilot/assets/` for GitHub Pages) |
 | `paid-client-implementation-preview.svg` | Legacy preview retained for reference |
 | `can-ai-yet-preview.*` | Legacy Can AI Yet preview retained for reference |
 | `autonomous-systems-preview.png` | Legacy autonomous-systems preview retained for reference |
